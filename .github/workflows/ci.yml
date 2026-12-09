@@ -1,0 +1,41 @@
+name: Validate Cyberpsychology Roadmap
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check required files
+        run: |
+          set -eu
+          for f in index.html README.md manifest.json assets/site.css assets/app.js docs/roadmap.md docs/governance.md templates/project-brief.md templates/research-plan.md templates/usability-test.md; do test -s "$f"; done
+          python3 -m json.tool manifest.json >/dev/null
+      - name: Check pathway structure
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import json
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.modules=0; self.gates=0; self.ids=set(); self.duplicates=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if "data-module" in a:self.modules+=1
+                  if "data-gate" in a:self.gates+=1
+                  if a.get("id"):
+                      if a["id"] in self.ids:self.duplicates.append(a["id"])
+                      self.ids.add(a["id"])
+          p=Check();p.feed(Path("index.html").read_text(encoding="utf-8"))
+          m=json.loads(Path("manifest.json").read_text())
+          assert p.modules == 10 and p.gates == 10,(p.modules,p.gates)
+          assert not p.duplicates,p.duplicates
+          assert len(m["stages"]) == 10
+          print("Cyberpsychology checks passed.")
+          PY
