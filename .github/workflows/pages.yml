@@ -1,0 +1,44 @@
+name: Build and deploy Cyberpsychology Roadmap
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Validate files
+        run: |
+          set -eu
+          for f in index.html README.md manifest.json assets/site.css assets/app.js docs/roadmap.md docs/governance.md templates/project-brief.md templates/research-plan.md templates/usability-test.md; do test -s "$f"; done
+          python3 -m json.tool manifest.json >/dev/null
+      - name: Assemble static site
+        run: |
+          mkdir -p dist
+          cp index.html README.md manifest.json dist/
+          cp -R assets docs templates dist/
+          touch dist/.nojekyll
+          test -s dist/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
