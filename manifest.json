@@ -1,0 +1,36 @@
+{
+  "version": "0.1.0",
+  "updated": "2026-12-09",
+  "status": "draft-independent-learning-path",
+  "name": "Cyberpsychology & UX Roadmap",
+  "repository_slug": "cyberpsycology-roadmap",
+  "language": "fa-IR",
+  "site": "https://shaiinarab.github.io/cyberpsycology-roadmap/",
+  "purpose": "Cross-disciplinary learning pathway linking cyberpsychology, UX research, learning sciences, responsible product design and startup teams.",
+  "proposed_collaborators": [
+    "Psychology Scientific Association",
+    "Educational Sciences Scientific Association",
+    "Computer Engineering Scientific Association (SACE)",
+    "Management Scientific Association"
+  ],
+  "stages": [
+    "digital-behavior",
+    "hci-ux-foundations",
+    "research-ethics",
+    "ux-research",
+    "interaction-design",
+    "behavioral-design",
+    "learning-experience",
+    "product-experiments",
+    "startup-validation",
+    "interdisciplinary-capstone"
+  ],
+  "boundaries": [
+    "not-clinical-training",
+    "no-diagnosis-or-therapy",
+    "human-subject-research-requires-ethics-and-consent",
+    "no-dark-patterns",
+    "data-minimization"
+  ],
+  "hosting": "github-pages"
+}
